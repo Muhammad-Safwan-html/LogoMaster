@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LogoMaster Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@300;600;900&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:'Orbitron',sans-serif;overflow:hidden;transition:background 1s,color 1s;}
+body.light{background:linear-gradient(-45deg,#fff1dc,#f5d0ff,#dbeafe);color:#000;}
+body.dark{background:linear-gradient(-45deg,#0f172a,#1e293b);color:#fff;}
+body{background-size:400% 400%;animation:gradientMove 15s ease infinite;}
+@keyframes gradientMove{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+nav{padding:20px 50px;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-size:34px;font-weight:900;background:linear-gradient(90deg,purple,blue);color:transparent;-webkit-background-clip:text;}
+.toggle{padding:8px 18px;border-radius:30px;border:none;cursor:pointer;background:linear-gradient(90deg,#6b5bff,#00c6ff);color:white;font-family:'Orbitron',sans-serif;}
+
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+.hero-text h1{font-size:56px;background:linear-gradient(90deg,purple,blue);color:transparent;-webkit-background-clip:text;background-clip:text;border-right:3px solid;padding-right:10px;}
+.hero-text h1.blink{border-right:3px solid transparent;animation:blink 0.7s infinite;}
+@keyframes blink{0%,50%,100%{border-color:transparent;}25%,75%{border-color:currentColor;}}
+.hero-btn{margin-top:40px;padding:16px 40px;border-radius:50px;border:none;background:linear-gradient(90deg,purple,blue);color:white;cursor:pointer;font-family:'Orbitron',sans-serif;opacity:0;transform:translateY(20px);transition:0.4s;}
+.hero-btn.show{opacity:1;transform:translateY(0);}
+.hero-btn:hover{box-shadow:0 10px 25px rgba(0,0,0,0.2);transform:scale(1.05);}
+
+#editor{width:1500px;height:650px;margin:20px auto;border-radius:10px;box-shadow:0 0 15px;display:none;position:relative;background:#fff;}
+.topbar{height:100px;background:#bdbdbd;display:flex;align-items:center;padding:10px;gap:10px;}
+.palette{display:flex;align-items:center;gap:10px;border-right:1px solid black;height:100%;padding:10px;}
+.svg1{height:50px;width:50px;}
+.p1{font-size:14px;background:linear-gradient(90deg,purple,blue);color:transparent;-webkit-background-clip:text;}
+.p2{height:30px;width:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;cursor:pointer;background:white;color:black;box-shadow:0 4px 10px rgba(0,0,0,0.2);}
+.p2:hover{transform:scale(1.1);background:linear-gradient(90deg,purple,blue);color:white;}
+body.dark .p2{background:#020617;color:white;}
+body.dark .p2:hover{background:linear-gradient(90deg,#f5d0ff,#dbeafe);color:black;}
+
+.canvas-container{position:relative;width:100%;height:550px;background:white;margin-top:10px;cursor:none;}
+canvas{border-radius:0;display:block;width:100%;height:100%;}
+
+.text-box{position:absolute;border:1px dashed #000;min-width:50px;min-height:20px;padding:2px;cursor:move;user-select:text;background:transparent;resize:both;overflow:auto;}
+#toolbar{display:flex;align-items:center;gap:10px;margin-left:10px;}
+#toolbar label{font-family:'Orbitron',sans-serif;}
+#custom-cursor{position:absolute;width:15px;height:15px;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);background:black;z-index:1000;}
+#eraserBtn, #pencilBtn{
+    height: 30px;
+    width: 50px;
+    background: white;
+    color: black;
+    font-family: 'orbitron', sans-serif;
+    border-radius: 30px;
+}
+#eraserBtn:hover, #pencilBtn:hover{
+    background: linear-gradient(90deg, purple,blue);
+}
+</style>
+</head>
+<body class="light">
+
+<nav>
+    <div class="logo">LOGO MASTER</div>
+    <button class="toggle" onclick="toggleTheme()">Dark / Light</button>
+</nav>
+
+<section class="hero" id="hero">
+    <div class="hero-text">
+        <h1 id="typing"></h1>
+        <button class="hero-btn" id="startBtn" onclick="hideHero()">Create Your Logo</button>
+    </div>
+</section>
+
+<div id="editor">
+    <div class="topbar">
+        <div class="palette">
+            <img src="file:///C:/Users/My Pc/Downloads/palette_24dp_1F1F1F.svg" class="svg1">
+            <p class="p1">LogoMaster</p>
+        </div>
+        <div class="p2" id="textTool" title="Text Tool">T</div>
+        <div id="toolbar">
+            <button id="pencilBtn">Pencil</button>
+            <button id="eraserBtn">Eraser</button>
+            <label>Brush Size:<input type="number" id="brushSize" value="4" min="1" max="50"></label>
+            <label>Color:<input type="color" id="colorPicker" value="#000000"></label>
+            <label>Font Size:<input type="number" id="fontSize" value="20" min="8" max="100"></label>
+            <label>Font Family:
+                <select id="fontFamily">
+                    <option value="Orbitron">Orbitron</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Courier New">Courier New</option>
+                </select>
+            </label>
+        </div>
+    </div>
+    <div class="canvas-container" id="canvasContainer">
+        <canvas id="myCanvas" width="1200" height="550"></canvas>
+        <div id="custom-cursor"></div>
+    </div>
+</div>
+
+<script>
+/* ---------- GRADIENT ---------- */
+let pos=0;
+function moveGradient(){pos+=0.02;document.body.style.backgroundPosition=`${pos}% 50%`;requestAnimationFrame(moveGradient);}
+moveGradient();
+
+/* ---------- THEME MEMORY ---------- */
+const savedTheme = localStorage.getItem("theme");
+if(savedTheme){document.body.className=savedTheme;}
+function toggleTheme(){
+    if(document.body.classList.contains("light")){document.body.className="dark";localStorage.setItem("theme","dark");}
+    else{document.body.className="light";localStorage.setItem("theme","light");}
+}
+
+/* ---------- TYPING ---------- */
+const text="Create Logos For Free";
+let i=0;
+const typing=document.getElementById("typing");
+const btn=document.getElementById("startBtn");
+function typeText(){if(i<text.length){typing.textContent+=text[i++];setTimeout(typeText,90);}else{btn.classList.add("show");}}
+setTimeout(typeText,500);
+function hideHero(){document.getElementById('hero').style.display='none';document.getElementById('editor').style.display='block';}
+
+/* ---------- DRAWING ---------- */
+const canvas=document.getElementById('myCanvas');
+const ctx=canvas.getContext('2d');
+const cursor=document.getElementById('custom-cursor');
+let drawing=false;
+let currentTool='pencil';
+let brushSize=document.getElementById('brushSize').value;
+let color=document.getElementById('colorPicker').value;
+
+canvas.addEventListener('mousemove', e=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=e.clientX-rect.left;
+    const y=e.clientY-rect.top;
+    cursor.style.left=x+'px';
+    cursor.style.top=y+'px';
+    cursor.style.width=brushSize+'px';
+    cursor.style.height=brushSize+'px';
+    cursor.style.background=currentTool==='eraser'?'#fff':color;
+});
+
+function startDraw(e){drawing=true;draw(e);}
+function endDraw(){drawing=false;ctx.beginPath();}
+function draw(e){if(!drawing)return; const rect=canvas.getBoundingClientRect(); const x=e.clientX-rect.left; const y=e.clientY-rect.top; ctx.lineWidth=brushSize; ctx.lineCap='round'; ctx.strokeStyle=currentTool==='eraser'?'#fff':color; ctx.lineTo(x,y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y);}
+canvas.addEventListener('mousedown',startDraw);
+canvas.addEventListener('mouseup',endDraw);
+canvas.addEventListener('mouseleave',endDraw);
+canvas.addEventListener('mousemove',draw);
+
+document.getElementById('pencilBtn').onclick=()=>currentTool='pencil';
+document.getElementById('eraserBtn').onclick=()=>currentTool='eraser';
+document.getElementById('brushSize').addEventListener('input',()=>brushSize=document.getElementById('brushSize').value);
+document.getElementById('colorPicker').addEventListener('input',()=>color=document.getElementById('colorPicker').value);
+
+/* ---------- TEXT TOOL ---------- */
+const canvasContainer=document.getElementById('canvasContainer');
+document.getElementById('textTool').onclick=()=>{
+    let textDiv=document.createElement('div');
+    textDiv.contentEditable=true;
+    textDiv.className='text-box';
+    textDiv.style.fontSize=document.getElementById('fontSize').value+'px';
+    textDiv.style.fontFamily=document.getElementById('fontFamily').value;
+    textDiv.style.left='50px';
+    textDiv.style.top='50px';
+    canvasContainer.appendChild(textDiv);
+
+    let isDragging=false,offsetX=0,offsetY=0;
+    textDiv.addEventListener('mousedown',e=>{isDragging=true;offsetX=e.offsetX;offsetY=e.offsetY;});
+    window.addEventListener('mousemove',e=>{
+        if(isDragging){
+            textDiv.style.left=(e.clientX-offsetX-canvasContainer.getBoundingClientRect().left)+'px';
+            textDiv.style.top=(e.clientY-offsetY-canvasContainer.getBoundingClientRect().top)+'px';
+        }
+    });
+    window.addEventListener('mouseup',()=>{isDragging=false;});
+
+    document.getElementById('fontSize').addEventListener('change',()=>textDiv.style.fontSize=document.getElementById('fontSize').value+'px');
+    document.getElementById('fontFamily').addEventListener('change',()=>textDiv.style.fontFamily=document.getElementById('fontFamily').value);
+};
+</script>
+
+</body>
+</html>
